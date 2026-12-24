@@ -56,6 +56,8 @@ ORDER BY department, employee_number, attendance_month
 -- ROLLUP
 -- Add ... GROUP BY ROLLUP (a,b,c,d)
 SELECT department, employee_number, attendance_month, sum(number_attendance) AS number_attendance
+, GROUPING(attendance_month) AS is_grouping_attendance_month -- 0 FALSE, 1 TRUE
+, GROUPING_ID(department, employee_number, attendance_month) AS my_grouping_id -- 1, 2, 4, 8, 16, 32,...
 FROM tbl_employee
 	INNER JOIN tbl_attendance
 GROUP BY ROLLUP(department, employee_number, attendance_month)
