@@ -92,6 +92,52 @@ GROUP BY ROLLUP(region, department)
 -- | NULL | NULL        | 430 | Grand Total |
 -- (Note: Oracle doesn't automatically guarantee the exact row order shown above unless you add an ORDER BY, though it often displays them grouped together like this.)
 
+-- CUBE(a,b,c) function: get all of the different permutations of groupings
+SELECT department, employee_number, attendance_month, sum(number_attendance) AS number_attendance
+, GROUPING(attendance_month) AS is_grouping_attendance_month -- 0 FALSE, 1 TRUE
+, GROUPING_ID(department, employee_number, attendance_month) AS my_grouping_id -- 1, 2, 4, 8, 16, 32,...
+FROM tbl_employee
+	INNER JOIN tbl_attendance
+GROUP BY CUBE (department, employee_number, attendance_month)
+ORDER BY department, employee_number, attendance_month
+;
+
+-- GROUPING SETS
+SELECT department, employee_number, attendance_month, sum(number_attendance) AS number_attendance
+, GROUPING(attendance_month) AS is_grouping_attendance_month -- 0 FALSE, 1 TRUE
+, GROUPING_ID(department, employee_number, attendance_month) AS my_grouping_id -- 1, 2, 4, 8, 16, 32,...
+FROM tbl_employee
+	INNER JOIN tbl_attendance
+-- Mind the brackets around each group
+-- All of the totals are put at the bottom
+GROUP BY GROUPING SETS ((department, employee_number, attendance_month), (department), (employee_number), ())
+ORDER BY department, employee_number, attendance_month
+;
+
+-- ORDER BY 1 NULLS FIRST
+-- GROUPING SETS
+SELECT department, employee_number, attendance_month, sum(number_attendance) AS number_attendance
+, GROUPING(attendance_month) AS is_grouping_attendance_month -- 0 FALSE, 1 TRUE
+, GROUPING_ID(department, employee_number, attendance_month) AS my_grouping_id -- 1, 2, 4, 8, 16, 32,...
+FROM tbl_employee
+	INNER JOIN tbl_attendance
+-- Mind the brackets around each group
+-- All of the totals are put at the bottom
+GROUP BY GROUPING SETS ((department, employee_number, attendance_month), (department), (employee_number), ())
+ORDER BY department NULLS FIRST, employee_number NULLS FIRST, attendance_month NULLS FIRST
+;
+
+-- SUMMARY:
+-- SELECT section:
+-- GROUPING ---> Measure if a particular line uses a total for a particular column
+-- GROUPING_ID ---> Measure if a particular line uses a total for a particular set of columns
+-- GROUP BY section:
+-- ROLLUP ---> Progressive totals
+-- CUBE   ---> Every single combination
+-- GROUPING SETS ---> Custom combinations
+
+
+
 
 
 ---------------------------------------------------------------------------------------------------
