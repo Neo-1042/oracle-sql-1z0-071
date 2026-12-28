@@ -136,7 +136,63 @@ ORDER BY department NULLS FIRST, employee_number NULLS FIRST, attendance_month N
 -- CUBE   ---> Every single combination
 -- GROUPING SETS ---> Custom combinations
 
+-- Practice Activity 20
+-- 1. Add subtotals for each category_name and a grand_total.
+-- 2. One of the category_name is NULL. Add a column which shows whether this row is a subtotal, a grand total or part of the original data.
 
+SELECT category_name, subcategory_name
+	, SUM(actual_cost) AS total_actual_cost
+	, CASE GROUPING_ID(category_name, subcategory_name)
+		WHEN 0 THEN 'Original Data'
+		WHEN 1 THEN 'Subtotal'
+		WHEN 3 THEN 'Grand total' END AS my_group
+FROM ptbl_transaction
+NATURAL LEFT JOIN ptbl_product
+NATURAL LEFT JOIN ptbl_subcategory
+NATURAL LEFT JOIN ptbl_category
+GROUP BY ROLLUP (category_name, subcategory_name)
+ORDER BY category_name, subcategory_name
+;
+---------------------------------------------------------------------------------------------------
+-- SUBQUERIES
+
+-- We want employees whose last name starts with 'Y'
+SELECT *
+FROM tbl_transaction t
+INNER JOIN tbl_employee e
+	ON t.employee_number = e.employee_number
+WHERE UPPER(employee_last_name) LIKE 'Y%'
+ORDER BY employee_number
+;
+
+SELECT *
+FROM tbl_transaction t
+WHERE employee_number IN (126, 127, 128, 129) -- Not a good idea to hard-code this
+ORDER BY employee_number
+;
+
+-- Better:
+-- Embed this query:
+SELECT *
+FROM tbl_employee
+WHERE employee_last_name LIKE 'Y%'
+;
+
+SELECT *
+FROM tbl_transaction t
+WHERE employee_number IN (
+	SELECT employee_number
+	FROM tbl_employee
+	WHERE employee_last_name LIKE 'Y%'
+)
+ORDER BY employee_number
+;
+
+UPDATE tbl_employee
+SET employee_last_name = 'Married'
+WHERE employee_number = '127'
+;
+COMMIT; -- This changes the result of the subquery
 
 
 
