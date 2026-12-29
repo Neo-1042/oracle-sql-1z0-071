@@ -194,7 +194,29 @@ WHERE employee_number = '127'
 ;
 COMMIT; -- This changes the result of the subquery
 
+-- WHERE and NOT
+SELECT *
+FROM tbl_transaction t
+WHERE employee_number IN (
+	SELECT employee_number
+	FROM tbl_employee
+	WHERE employee_last_name NOT LIKE 'Y%'
+)
+ORDER BY employee_number
+;
+-- FK constraint: ENABLE NO VALIDATE -> This means that we might still have
+-- existing transactions with no employee + employee_number.
 
+-- Thus, the 'NOT' is correctly put in here:
+SELECT *
+FROM tbl_transaction t
+WHERE employee_number NOT IN (
+	SELECT employee_number
+	FROM tbl_employee
+	WHERE employee_last_name LIKE 'Y%'
+)
+ORDER BY employee_number
+;
 
 ---------------------------------------------------------------------------------------------------
 -- END OF SESSION 5
