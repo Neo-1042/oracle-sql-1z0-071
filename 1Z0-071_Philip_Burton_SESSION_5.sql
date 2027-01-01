@@ -218,6 +218,39 @@ WHERE employee_number NOT IN (
 ORDER BY employee_number
 ;
 
+-- ANY, SOME and ALL
+SELECT *
+FROM tbl_transaction t
+WHERE employee_number = ANY (
+	SELECT employee_number
+	FROM tbl_employee
+	WHERE UPPER(employee_last_name) LIKE 'Y%'
+) ORDER BY employee_number
+;
+/*
+ANY = SOME (I don't like that they both do the same, but ok)
+employee_number = ANY (126,127,128,129,130) -- OR (inclusive)
+employee_number = SOME (126,127,128,129,130) 
+employee_number <> ALL (126,127,128,129,130) ---> Different to ALL in this list. This is what you normall want
+*/
+
+-- Subqueries in the FROM clause
+-- Derived tables -> You can (and should) name them
+SELECT *
+FROM tbl_transaction
+NATURAL JOIN (
+	SELECT * FROM tbl_employee WHERE UPPER(employee_last_name) LIKE 'Y%'
+) ORDER BY employee_number
+;
+
+SELECT T.*, E.*
+FROM tbl_transaction T
+INNER JOIN (SELECT * FROM tbl_employee WHERE UPPER(employee_last_name) LIKE 'Y%') E -- Name the subquery
+ON E.employee_number = T.employee_number
+ORDER BY T.employee_number
+;
+
+
 ---------------------------------------------------------------------------------------------------
 -- END OF SESSION 5
 ---------------------------------------------------------------------------------------------------
